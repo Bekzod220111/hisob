@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Ro'yxatdan o'tish · HISOB{% endblock %}
+
+{% block content %}
+  <h1>Oila hisobini yaratish</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Ro'yxatdan o'tish</button>
+  </form>
+  <p><a href="{% url 'users:login' %}">Kirish</a></p>
+{% endblock %}

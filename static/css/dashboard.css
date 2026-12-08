@@ -1,0 +1,66 @@
+main.dashboard {
+  max-width: 36rem;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.dashboard button { width: auto; min-height: 2.75rem; }
+.dashboard h2 { font-size: 1.1rem; }
+.dashboard output { display: block; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.dashboard button.link { background: none; color: #1f6f50; text-decoration: underline; }
+.dashboard button.link.danger { color: #a12622; }
+
+.balance {
+  margin: 0.5rem 0 1rem;
+  padding: 2rem 1rem;
+  border-radius: 16px;
+  background: #153f30;
+  color: #fff;
+  text-align: center;
+}
+.balance p { margin: 0 0 0.5rem; opacity: 0.8; }
+.balance output { font-size: clamp(2rem, 9vw, 3rem); font-weight: 700; }
+
+.dashboard button.add { width: 100%; padding: 1.1rem; font-size: 1.25rem; font-weight: 600; border-radius: 12px; }
+
+.months { display: flex; align-items: center; justify-content: space-between; margin: 1.5rem 0 0.75rem; font-weight: 600; }
+.dashboard .months button { width: 2.75rem; padding: 0; background: #fff; color: #153f30; border: 1px solid #bcc6c1; font-size: 1.5rem; }
+
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.stat { padding: 1rem; border-radius: 12px; background: #fff; }
+.stat p { margin: 0 0 0.25rem; color: #5c6a64; }
+.stat output { font-size: 1.15rem; font-weight: 700; }
+.stat.income output, li .sum.income { color: #1f6f50; }
+.stat.expense output, li .sum.expense { color: #a12622; }
+
+#list { list-style: none; margin: 0; padding: 0; }
+#list li + li { margin-top: 0.5rem; }
+.dashboard #list button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  background: #fff;
+  color: inherit;
+  text-align: left;
+}
+#list small { display: block; color: #5c6a64; }
+#list .text { min-width: 0; overflow-wrap: anywhere; }
+#list .sum { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.empty { color: #5c6a64; }
+
+dialog { width: min(24rem, calc(100vw - 2rem)); padding: 1.5rem; border: 0; border-radius: 16px; }
+dialog::backdrop { background: rgb(0 0 0 / 45%); }
+dialog h2 { margin-top: 0; }
+dialog label { display: block; margin-top: 0.75rem; }
+.dashboard dialog button.big { width: 100%; margin-top: 0.75rem; padding: 0.9rem; font-size: 1.1rem; }
+.dashboard dialog button.link { width: 100%; margin-top: 0.25rem; }
+.dashboard dialog button.big.expense { background: #a12622; }
+#amount { font-size: 1.4rem; }
+.preview { margin: 0.25rem 0 0; min-height: 1.2rem; color: #5c6a64; }
+.error { color: #a12622; }

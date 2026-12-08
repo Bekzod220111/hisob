@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Bosh sahifa · HISOB{% endblock %}
+{% block main_class %}dashboard{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+  <header class="top">
+    <strong>{{ user.family_name|default:user.username }}</strong>
+    <form method="post" action="{% url 'users:logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="link">Chiqish</button>
+    </form>
+  </header>
+
+  <section class="balance">
+    <p>Oila balansi</p>
+    <output id="balance">…</output>
+  </section>
+
+  <button type="button" class="add" id="add-button">+ Kirim yoki chiqim qo'shish</button>
+
+  <nav class="months" aria-label="Oyni tanlash">
+    <button type="button" id="prev-month" aria-label="Oldingi oy">‹</button>
+    <span id="month-label" aria-live="polite"></span>
+    <button type="button" id="next-month" aria-label="Keyingi oy">›</button>
+  </nav>
+
+  <section class="stats">
+    <div class="stat income">
+      <p>Kirim</p>
+      <output id="income">…</output>
+    </div>
+    <div class="stat expense">
+      <p>Chiqim</p>
+      <output id="expense">…</output>
+    </div>
+  </section>
+
+  <section>
+    <h2>Oxirgi amallar</h2>
+    <p class="error" id="load-error" role="alert" hidden></p>
+    <p class="empty" id="empty" hidden>Bu oyda hali yozuv yo'q.</p>
+    <ul id="list"></ul>
+    <button type="button" class="link" id="more" hidden>Yana ko'rsatish</button>
+  </section>
+
+  <dialog id="choose">
+    <h2>Nimani yozasiz?</h2>
+    <button type="button" class="big income" data-add="INCOME">+ Kirim qo'shish</button>
+    <button type="button" class="big expense" data-add="EXPENSE">− Chiqim qo'shish</button>
+    <button type="button" class="link" data-close>Bekor qilish</button>
+  </dialog>
+
+  <dialog id="editor">
+    <form id="transaction-form" novalidate>
+      <h2 id="form-title"></h2>
+
+      <label for="amount">Summa (UZS)</label>
+      <input id="amount" inputmode="decimal" autocomplete="off" placeholder="0">
+      <p class="preview" id="preview"></p>
+
+      <label for="description">Izoh</label>
+      <input id="description" maxlength="255" autocomplete="off">
+
+      <label for="date">Sana</label>
+      <input id="date" type="date">
+
+      <p class="error" id="form-error" role="alert" hidden></p>
+      <button type="submit" class="big" id="save">Saqlash</button>
+      <button type="button" class="link danger" id="delete" hidden>O'chirish</button>
+      <button type="button" class="link" data-close>Bekor qilish</button>
+    </form>
+  </dialog>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}
