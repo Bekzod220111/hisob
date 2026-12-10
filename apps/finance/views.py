@@ -1,9 +1,10 @@
-import csv
 from datetime import datetime
 
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import render
+from openpyxl import Workbook
+from openpyxl.styles import Font
 
 from . import services
 from .models import Transaction
@@ -14,14 +15,9 @@ def dashboard(request):
     return render(request, "finance/dashboard.html")
 
 
-def _safe(text):
-    """Stop Excel from running a description like "=1+1" as a formula."""
-    return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
-
-
 @login_required
-def export_csv(request):
-    """Opens in Excel by double click. ?month=YYYY-MM for one month, otherwise everything."""
+def export_xlsx(request):
+    """Real Excel file. ?month=YYYY-MM for one month, otherwise everything."""
     transactions = Transaction.objects.order_by("date", "id")
     month = request.GET.get("month")
     name = "hisob_hammasi"
@@ -33,19 +29,35 @@ def export_csv(request):
         transactions = services.in_month(transactions, parsed.year, parsed.month)
         name = f"hisob_{parsed.year}-{parsed.month:02d}"
 
-    response = HttpResponse(content_type="text/csv; charset=utf-8")
-    response["Content-Disposition"] = f'attachment; filename="{name}.csv"'
-    response.write("﻿")  # BOM: Excel reads Cyrillic correctly
-    # ";" and decimal comma: what Excel expects on Russian/Uzbek Windows.
-    writer = csv.writer(response, delimiter=";")
-    writer.writerow(["Sana", "Turi", "Summa", "Izoh"])
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = "HISOB"
+    sheet.append(["Sana", "Turi", "Summa (UZS)", "Izoh"])
+    for cell in sheet[1]:
+        cell.font = Font(bold=True)
+
     for item in transactions:
-        writer.writerow(
+        sheet.append(
             [
-                item.date.strftime("%d.%m.%Y"),
+                item.date,
                 "Kirim" if item.transaction_type == Transaction.Type.INCOME else "Chiqim",
-                f"{item.amount:.2f}".replace(".", ","),
-                _safe(item.description),
+                item.amount,
+                item.description,
             ]
         )
+        row = sheet.max_row
+        sheet.cell(row, 1).number_format = "DD.MM.YYYY"
+        sheet.cell(row, 3).number_format = "#,##0.00"
+        # Force text: a description like "=1+1" must never run as a formula.
+        sheet.cell(row, 4).data_type = "s"
+
+    for column, width in zip("ABCD", (13, 10, 18, 45)):
+        sheet.column_dimensions[column].width = width
+    sheet.freeze_panes = "A2"
+
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    response["Content-Disposition"] = f'attachment; filename="{name}.xlsx"'
+    workbook.save(response)
     return response

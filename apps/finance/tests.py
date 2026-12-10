@@ -1,3 +1,6 @@
+from io import BytesIO
+
+from openpyxl import load_workbook
 from django.urls import reverse
 from rest_framework.test import APITestCase
 
@@ -73,16 +76,22 @@ class ExportTests(APITestCase):
         Transaction.objects.create(transaction_type="EXPENSE", amount="200",
                                    description="=1+1", date="2027-01-02")
 
-    def test_month_export(self):
-        response = self.client.get(reverse("finance:export"), {"month": "2026-12"})
-        text = response.content.decode("utf-8-sig")
-        self.assertIn("Sana;Turi;Summa;Izoh", text)
-        self.assertIn("05.12.2026;Kirim;1500000,50;Oylik", text)
-        self.assertNotIn("2027", text)
+    def rows(self, **params):
+        response = self.client.get(reverse("finance:export"), params)
+        self.assertEqual(response.status_code, 200)
+        sheet = load_workbook(BytesIO(response.content)).active
+        return [[cell.value for cell in row] for row in sheet.iter_rows()]
 
-    def test_all_and_formula_is_neutralised(self):
-        text = self.client.get(reverse("finance:export")).content.decode("utf-8-sig")
-        self.assertIn("02.01.2027;Chiqim;200,00;'=1+1", text)
+    def test_month_export(self):
+        rows = self.rows(month="2026-12")
+        self.assertEqual(rows[0], ["Sana", "Turi", "Summa (UZS)", "Izoh"])
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[1][1:], ["Kirim", 1500000.5, "Oylik"])
+
+    def test_all_and_formula_stays_text(self):
+        rows = self.rows()
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[2][3], "=1+1")
 
     def test_bad_month_and_login(self):
         self.assertEqual(self.client.get(reverse("finance:export"), {"month": "x"}).status_code, 400)
