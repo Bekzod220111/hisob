@@ -64,3 +64,6 @@ dialog label { display: block; margin-top: 0.75rem; }
 #amount { font-size: 1.4rem; }
 .preview { margin: 0.25rem 0 0; min-height: 1.2rem; color: #5c6a64; }
 .error { color: #a12622; }
+
+.export { margin-top: 1.5rem; text-align: center; color: #5c6a64; }
+.export a { color: #1f6f50; }

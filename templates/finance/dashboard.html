@@ -49,6 +49,12 @@
     <button type="button" class="link" id="more" hidden>Yana ko'rsatish</button>
   </section>
 
+  <p class="export">
+    Excel:
+    <a id="export-month" href="{% url 'finance:export' %}">shu oy</a> ·
+    <a href="{% url 'finance:export' %}">hammasi</a>
+  </p>
+
   <dialog id="choose">
     <h2>Nimani yozasiz?</h2>
     <button type="button" class="big income" data-add="INCOME">+ Kirim qo'shish</button>
@@ -64,7 +70,7 @@
       <input id="amount" inputmode="decimal" autocomplete="off" placeholder="0">
       <p class="preview" id="preview"></p>
 
-      <label for="description">Izoh</label>
+      <label for="description">Izoh (ixtiyoriy)</label>
       <input id="description" maxlength="255" autocomplete="off">
 
       <label for="date">Sana</label>

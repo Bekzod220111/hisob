@@ -63,3 +63,28 @@ class FinanceApiTests(APITestCase):
         self.client.force_authenticate(None)
         self.assertEqual(self.client.get(self.url).status_code, 403)
         self.assertEqual(self.summary("2026-12").status_code, 403)
+
+
+class ExportTests(APITestCase):
+    def setUp(self):
+        self.client.force_login(User.objects.create_user("oila"))
+        Transaction.objects.create(transaction_type="INCOME", amount="1500000.50",
+                                   description="Oylik", date="2026-12-05")
+        Transaction.objects.create(transaction_type="EXPENSE", amount="200",
+                                   description="=1+1", date="2027-01-02")
+
+    def test_month_export(self):
+        response = self.client.get(reverse("finance:export"), {"month": "2026-12"})
+        text = response.content.decode("utf-8-sig")
+        self.assertIn("Sana;Turi;Summa;Izoh", text)
+        self.assertIn("05.12.2026;Kirim;1500000,50;Oylik", text)
+        self.assertNotIn("2027", text)
+
+    def test_all_and_formula_is_neutralised(self):
+        text = self.client.get(reverse("finance:export")).content.decode("utf-8-sig")
+        self.assertIn("02.01.2027;Chiqim;200,00;'=1+1", text)
+
+    def test_bad_month_and_login(self):
+        self.assertEqual(self.client.get(reverse("finance:export"), {"month": "x"}).status_code, 400)
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("finance:export")).status_code, 302)

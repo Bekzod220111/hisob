@@ -6,4 +6,5 @@ app_name = "finance"
 
 urlpatterns = [
     path("dashboard/", views.dashboard, name="dashboard"),
+    path("export/", views.export_csv, name="export"),
 ]

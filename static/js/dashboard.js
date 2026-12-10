@@ -69,6 +69,7 @@
     const current = ++latestLoad;
     const key = monthKey(month);
     $("month-label").textContent = `${MONTHS[month.getMonth()]} ${month.getFullYear()}`;
+    $("export-month").href = `/export/?month=${key}`;
     $("load-error").hidden = true;
     $("empty").hidden = true;
     $("more").hidden = true;
